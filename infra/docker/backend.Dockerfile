@@ -8,11 +8,11 @@ WORKDIR /repo
 ENV npm_config_update_notifier=false
 
 FROM base AS deps
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY apps/backend/package.json apps/backend/package.json
 COPY packages/db/package.json packages/db/package.json
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install
+RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm ci
 
 FROM deps AS build
 COPY . .
