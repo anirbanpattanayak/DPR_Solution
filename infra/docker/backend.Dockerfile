@@ -12,7 +12,7 @@ COPY package.json package-lock.json ./
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY apps/backend/package.json apps/backend/package.json
 COPY packages/db/package.json packages/db/package.json
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm ci
+RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm ci --include=dev
 RUN npm ls @types/bcrypt || true
 
 FROM deps AS build
