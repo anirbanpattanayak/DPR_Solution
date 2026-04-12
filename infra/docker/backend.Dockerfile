@@ -24,10 +24,11 @@ RUN npm run build --workspace=apps/backend
 FROM base AS runtime
 ENV NODE_ENV=production
 WORKDIR /repo
+RUN npm install -g wait-on
 COPY --from=deps /repo/node_modules /repo/node_modules
 COPY --from=build /repo/packages/db ./packages/db
 COPY --from=build /repo/apps/backend/dist ./apps/backend/dist
 COPY --from=build /repo/apps/backend/package.json ./apps/backend/package.json
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS http://127.0.0.1:3001/api/health || exit 1
-CMD ["dumb-init", "node", "apps/backend/dist/main.js"]
+CMD ["sh", "-c", "wait-on tcp:db:5432 && npx prisma migrate deploy --schema packages/db/prisma/schema.prisma && node apps/backend/dist/main.js"]
