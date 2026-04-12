@@ -13,14 +13,15 @@ COPY apps/frontend/package.json apps/frontend/package.json
 COPY apps/backend/package.json apps/backend/package.json
 COPY packages/db/package.json packages/db/package.json
 RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm ci
+RUN npm ls @types/bcrypt || true
 
 FROM deps AS build
 COPY . .
 ARG DATABASE_URL=postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public
 ENV DATABASE_URL=$DATABASE_URL
-RUN npm --workspace @dpr/db run prisma:generate
-RUN npm --workspace @dpr/db run build
-RUN npm --workspace @dpr/backend run build
+RUN npm run prisma:generate --workspace=packages/db
+RUN npm run build --workspace=packages/db
+RUN npm run build --workspace=apps/backend
 
 FROM base AS runtime
 ENV NODE_ENV=production
