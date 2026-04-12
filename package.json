@@ -1,0 +1,28 @@
+{
+  "name": "dpr-solution",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@11.11.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node infra/scripts/build-orchestrator.mjs",
+    "build:backend": "npm run build --workspace @dpr/backend",
+    "build:frontend:fast": "node infra/scripts/build-frontend-fast.mjs",
+    "build:db": "npm run prisma:generate --workspace @dpr/db",
+    "dev": "npm run start:dev --workspace @dpr/backend",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "node infra/scripts/test-auth-flow.mjs",
+    "db:generate": "npm run build:db",
+    "db:migrate": "npm run prisma:migrate:deploy --workspace @dpr/db",
+    "db:seed": "npm run seed --workspace @dpr/db",
+    "validate:env": "node infra/scripts/validate-env.mjs",
+    "validate:compose": "docker compose config",
+    "validate:docker": "node infra/scripts/validate-docker.mjs"
+  }
+}

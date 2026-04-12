@@ -1,0 +1,51 @@
+{
+  "name": "@dpr/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "require": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./env": {
+      "types": "./dist/env.d.ts",
+      "require": "./dist/env.js",
+      "default": "./dist/env.js"
+    }
+  },
+  "files": [
+    "dist",
+    "prisma",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build-db.mjs",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "prisma:generate": "node ./scripts/generate-db.mjs",
+    "prisma:migrate:dev": "node ./scripts/prisma-run.mjs migrate dev --schema ./prisma/schema.prisma",
+    "prisma:migrate:deploy": "node ./scripts/prisma-run.mjs migrate deploy --schema ./prisma/schema.prisma",
+    "prisma:seed": "node ./scripts/prisma-run.mjs db seed --schema ./prisma/schema.prisma",
+    "seed": "tsx ./prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.1",
+    "zod": "^4.1.9"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.2",
+    "prisma": "^6.16.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.2"
+  }
+}
