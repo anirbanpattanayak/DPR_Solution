@@ -7,7 +7,7 @@ Use the repository root `docker-compose.yml` as the stack entrypoint.
 3. Add the variables from `.env.example` in Coolify secrets or environment settings.
 4. Persist the Postgres volume by keeping the `db_data` named volume enabled.
 5. Expose the frontend service publicly on port `3000`; keep the backend service internal unless you intentionally want a public API surface.
-6. Ensure the backend health endpoint responds at `/health` and the frontend responds at `/` before switching traffic.
+6. Ensure the backend health endpoint responds at `/api/health` and the frontend responds at `/` before switching traffic.
 
 Recommended production values:
 
