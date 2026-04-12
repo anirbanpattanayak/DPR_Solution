@@ -31,5 +31,5 @@ COPY --from=build /repo/packages/db ./packages/db
 COPY --from=build /repo/apps/backend/dist ./apps/backend/dist
 COPY --from=build /repo/apps/backend/package.json ./apps/backend/package.json
 EXPOSE 3001
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -fsS http://127.0.0.1:3001/api/health || exit 1
-CMD ["dumb-init", "node", "apps/backend/dist/main.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS http://127.0.0.1:3001/api/health || exit 1
+CMD ["dumb-init", "sh", "-c", "npx --yes wait-on tcp:db:5432 && node apps/backend/dist/main.js"]
