@@ -17,8 +17,6 @@ RUN npm ls @types/bcrypt || true
 
 FROM deps AS build
 COPY . .
-ARG DATABASE_URL=postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public
-ENV DATABASE_URL=$DATABASE_URL
 RUN npm run prisma:generate --workspace=packages/db
 RUN npm run build --workspace=packages/db
 RUN npm run build --workspace=apps/backend
