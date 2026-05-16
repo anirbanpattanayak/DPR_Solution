@@ -16,6 +16,8 @@
     "build:frontend:fast": "node infra/scripts/build-frontend-fast.mjs",
     "build:db": "npm run prisma:generate --workspace @dpr/db",
     "dev": "npm run start:dev --workspace @dpr/backend",
+    "dev:frontend": "npm run dev --workspace @dpr/frontend",
+    "dev:all": "node infra/scripts/dev.mjs",
     "lint": "npm run lint --workspaces --if-present",
     "test": "node infra/scripts/test-auth-flow.mjs",
     "db:generate": "npm run build:db",
@@ -24,5 +26,8 @@
     "validate:env": "node infra/scripts/validate-env.mjs",
     "validate:compose": "docker compose config",
     "validate:docker": "node infra/scripts/validate-docker.mjs"
+  },
+  "dependencies": {
+    "prisma": "^7.8.0"
   }
 }

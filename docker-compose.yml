@@ -30,6 +30,8 @@ services:
       PORT: ${BACKEND_PORT:-3001}
       HOST: 0.0.0.0
       DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:change-me@db:5432/dpr_solution?schema=public}
+      DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
       JWT_SECRET: ${JWT_SECRET:-change-me-change-me-change-me-change-me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
@@ -62,6 +64,8 @@ services:
       PORT: ${FRONTEND_PORT:-3000}
       HOST: 0.0.0.0
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:3001/api}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
       NEXT_TELEMETRY_DISABLED: "1"
       TZ: ${TZ:-Asia/Kolkata}
     depends_on:

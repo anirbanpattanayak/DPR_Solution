@@ -6,6 +6,8 @@ const envSchema = z.object({
   APP_NAME: z.string().min(1).default('DPR Solution API'),
   API_PREFIX: z.string().min(1).default('api'),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  DIRECT_DATABASE_URL: z.string().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   JWT_SECRET: z
     .string()
     .min(32, 'JWT_SECRET must be at least 32 characters long'),
@@ -20,7 +22,15 @@ const envSchema = z.object({
     }
 
     return value;
-  }, z.boolean().default(false))
+  }, z.boolean().default(false)),
+  // Redis
+  REDIS_HOST: z.string().min(1).default('localhost'),
+  REDIS_PORT: z.coerce.number().int().positive().max(65535).default(6379),
+  REDIS_PASSWORD: z.string().optional(),
+  // Policy
+  POLICY_CACHE_TTL: z.coerce.number().int().positive().default(300),
+  // Scope
+  SCOPE_CACHE_TTL: z.coerce.number().int().positive().default(300),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

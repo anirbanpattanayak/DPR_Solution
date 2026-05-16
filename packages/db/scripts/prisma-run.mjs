@@ -39,7 +39,7 @@ if (process.argv[2] === 'generate') {
   env.PRISMA_GENERATE_NO_ENGINE = '1';
 }
 
-const child = spawn(prismaBin, process.argv.slice(2), {
+const child = spawn(`"${prismaBin}"`, process.argv.slice(2), {
   env,
   stdio: 'inherit',
   shell: true,

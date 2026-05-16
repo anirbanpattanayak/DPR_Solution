@@ -4,8 +4,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
 }
 
 enum UserRole {
@@ -19,6 +20,25 @@ enum UserStatus {
   DISABLED
 }
 
+// ─── PHASE 7: MULTI-TENANT ─────────────────────────────────────────────────────
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(200)
+  slug      String   @unique @db.VarChar(100)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users    User[]
+  roles    Role[]
+  policies Policy[]
+  audits   AuditLog[]
+
+  @@index([isActive])
+  @@map("tenants")
+}
+
 model User {
   id              String      @id @default(uuid()) @db.Uuid
   email           String      @unique @db.VarChar(254)
@@ -26,11 +46,218 @@ model User {
   name            String?     @db.VarChar(120)
   role            UserRole    @default(USER)
   status          UserStatus  @default(ACTIVE)
+  companyId       String?     @map("company_id") @db.Uuid
+  tenantId        String?     @map("tenant_id") @db.Uuid
   emailVerifiedAt DateTime?   @map("email_verified_at") @db.Timestamptz(6)
   lastLoginAt     DateTime?   @map("last_login_at") @db.Timestamptz(6)
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  tenant          Tenant?     @relation(fields: [tenantId], references: [id])
+  userRoles       UserRoleAssignment[]
+  projectScopes   UserProjectMap[]
+  sectionScopes   UserSectionMap[]
+  chainageScopes  UserChainageMap[]
+
   @@index([status, createdAt])
+  @@index([companyId])
+  @@index([tenantId])
   @@map("users")
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @unique @db.VarChar(100)
+  description String?   @db.VarChar(255)
+  createdBy   String?   @map("created_by") @db.Uuid
+  tenantId    String?   @map("tenant_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id])
+  rolePermissions RolePermission[]
+  userRoles       UserRoleAssignment[]
+
+  @@index([name])
+  @@index([deletedAt])
+  @@index([tenantId])
+  @@map("roles")
+}
+
+model Permission {
+  id     String @id @default(uuid()) @db.Uuid
+  module String @db.VarChar(50)
+  action String @db.VarChar(50)
+
+  rolePermissions RolePermission[]
+
+  @@unique([module, action])
+  @@index([module])
+  @@index([module, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  assignedAt   DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRoleAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  roleId     String    @map("role_id") @db.Uuid
+  projectId  String?   @map("project_id") @db.Uuid
+  assignedBy String?   @map("assigned_by") @db.Uuid
+  assignedAt DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId, projectId])
+  @@index([userId])
+  @@index([roleId])
+  @@index([projectId])
+  @@index([deletedAt])
+  @@map("user_roles")
+}
+
+
+// ─── PHASE 2: SCOPE TABLES ─────────────────────────────────────────────────────
+
+model UserProjectMap {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@index([userId])
+  @@index([projectId])
+  @@map("user_project_map")
+}
+
+model UserSectionMap {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  sectionId  String   @map("section_id") @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sectionId])
+  @@index([userId])
+  @@index([sectionId])
+  @@index([projectId])
+  @@map("user_section_map")
+}
+
+model UserChainageMap {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  sectionId      String?  @map("section_id") @db.Uuid
+  projectId      String?  @map("project_id") @db.Uuid
+  startChainage  Decimal  @map("start_chainage") @db.Decimal(10, 3)
+  endChainage    Decimal  @map("end_chainage") @db.Decimal(10, 3)
+  assignedAt     DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([sectionId])
+  @@index([startChainage, endChainage])
+  @@map("user_chainage_map")
+}
+
+// ─── PHASE 3: ABAC POLICY ENGINE ───────────────────────────────────────────────
+
+enum PolicyEffect {
+  ALLOW
+  DENY
+}
+
+model Policy {
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String?      @db.VarChar(150)
+  module       String       @db.VarChar(50)
+  action       String       @db.VarChar(50)
+  condition    String       @db.VarChar(500)
+  conditionDsl Json?        @map("condition_dsl")
+  effect       PolicyEffect @default(ALLOW)
+  priority     Int          @default(0)
+  description  String?      @db.VarChar(255)
+  category     String?      @db.VarChar(50)
+  tags         String[]     @default([])
+  version      Int          @default(1)
+  riskLevel    String?      @map("risk_level") @db.VarChar(10)
+  isActive     Boolean      @default(true) @map("is_active")
+  tenantId     String?      @map("tenant_id") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+
+  @@index([module, action])
+  @@index([isActive])
+  @@index([priority])
+  @@index([tenantId])
+  @@index([category])
+  @@map("policies")
+}
+
+// ─── PHASE 8: POLICY TEMPLATES ──────────────────────────────────────────────────
+
+model PolicyTemplate {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(150)
+  description  String?  @db.VarChar(500)
+  category     String?  @db.VarChar(50)
+  conditionDsl Json     @map("condition_dsl")
+  module       String?  @db.VarChar(50)
+  action       String?  @db.VarChar(50)
+  tenantId     String?  @map("tenant_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([tenantId])
+  @@index([category])
+  @@map("policy_templates")
+}
+
+// ─── PHASE 4: AUDIT & OBSERVABILITY ────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String   @db.VarChar(50)
+  module     String   @db.VarChar(50)
+  resourceId String?  @map("resource_id") @db.Uuid
+  decision   String   @db.VarChar(10)
+  reason     String?  @db.VarChar(500)
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.VarChar(255)
+  tenantId   String?  @map("tenant_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+
+  @@index([userId])
+  @@index([module, action])
+  @@index([decision])
+  @@index([createdAt])
+  @@index([module, action, decision])
+  @@index([userId, createdAt])
+  @@index([tenantId])
+  @@map("audit_logs")
 }

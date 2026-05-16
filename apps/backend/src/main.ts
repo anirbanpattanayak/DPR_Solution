@@ -1,3 +1,21 @@
+import { config } from 'dotenv';
+import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+
+function findEnvFile(startDir: string): string | undefined {
+  let dir = startDir;
+  while (true) {
+    const candidate = resolve(dir, '.env');
+    if (existsSync(candidate)) return candidate;
+    const parent = resolve(dir, '..');
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+const envPath = findEnvFile(process.cwd());
+if (envPath) config({ path: envPath, override: true });
+
 import 'reflect-metadata';
 
 import { Logger, ValidationPipe } from '@nestjs/common';
