@@ -1,58 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adminApi, type ApiResponse } from "@/lib/admin-api";
-
-interface Tenant {
-  id: string;
-  name: string;
-  slug: string;
-  isActive: boolean;
-  createdAt: string;
-}
+import { useState, useCallback } from "react";
+import { useTenants } from "@/hooks";
+import { PageLoader, Spinner } from "@/components/ui/spinner";
+import { PageHeader } from "@/components/ui/page-header";
+import { Badge } from "@/components/ui/badge";
 
 export default function TenantsPage() {
-  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const { tenants, loading, create, toggleActive } = useTenants();
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [error, setError] = useState("");
+  const [creating, setCreating] = useState(false);
 
-  const load = () => {
-    adminApi<ApiResponse<Tenant[]>>("/v1/admin/tenants")
-      .then((r) => setTenants(r.data))
-      .catch((e) => setError(e.message));
-  };
-
-  useEffect(load, []);
-
-  const handleCreate = async () => {
+  const handleCreate = useCallback(async () => {
     if (!name || !slug) return;
+    setCreating(true);
     try {
-      await adminApi("/v1/admin/tenants", { body: { name, slug } });
+      await create({ name, slug });
       setShowCreate(false);
       setName(""); setSlug("");
-      load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setCreating(false);
     }
-  };
+  }, [name, slug, create]);
 
-  const toggleActive = async (id: string, isActive: boolean) => {
-    await adminApi(`/v1/admin/tenants/${id}`, { method: "PATCH", body: { isActive: !isActive } });
-    load();
-  };
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-ink">Tenants</h2>
-        <button onClick={() => setShowCreate(!showCreate)} className="px-4 py-2 bg-accent text-white rounded-md text-sm font-medium">
-          + Create Tenant
-        </button>
-      </div>
-
-      {error && <p className="text-danger text-sm">{error}</p>}
+      <PageHeader
+        title="Tenants"
+        action={<button onClick={() => setShowCreate(!showCreate)} className="px-4 py-2 bg-accent text-white rounded-md text-sm font-medium">+ Create Tenant</button>}
+      />
 
       {showCreate && (
         <div className="bg-white border border-line rounded-lg p-4 flex gap-3 items-end">
@@ -64,7 +44,10 @@ export default function TenantsPage() {
             Slug
             <input value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-0.5 w-full border border-line rounded px-3 py-1.5 text-sm" placeholder="my-company" />
           </label>
-          <button onClick={handleCreate} className="px-4 py-1.5 bg-accent text-white rounded text-sm">Create</button>
+          <button onClick={handleCreate} disabled={creating || !name || !slug} className="px-4 py-1.5 bg-accent text-white rounded text-sm disabled:opacity-50 flex items-center gap-2">
+            {creating && <Spinner />}
+            Create
+          </button>
         </div>
       )}
 
@@ -85,9 +68,7 @@ export default function TenantsPage() {
                 <td className="px-4 py-2 font-medium">{t.name}</td>
                 <td className="px-4 py-2 font-mono text-xs text-ink/60">{t.slug}</td>
                 <td className="px-4 py-2">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${t.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                    {t.isActive ? "Active" : "Disabled"}
-                  </span>
+                  <Badge variant={t.isActive ? "success" : "neutral"}>{t.isActive ? "Active" : "Disabled"}</Badge>
                 </td>
                 <td className="px-4 py-2 text-xs text-ink/50">{new Date(t.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-2 text-right">

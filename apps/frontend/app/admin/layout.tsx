@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastContainer } from "@/components/ui/toast";
+import { hasToken, getTokenPayload } from "@/lib/admin-api";
 
 const NAV_ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", icon: "📊" },
@@ -14,30 +15,24 @@ const NAV_ITEMS = [
   { href: "/admin/users", label: "Users", icon: "👥" },
 ];
 
-function getUserRole(): string | null {
-  if (typeof window === "undefined") return null;
-  const token = localStorage.getItem("auth_token");
-  if (!token) return null;
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    return payload.role ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const role = getUserRole();
-    if (role !== "ADMIN") {
+    // UX-only gate: check token exists and has admin role hint.
+    // Real enforcement happens on backend — 403 responses redirect via adminApi.
+    if (!hasToken()) {
       router.replace("/auth/login");
-    } else {
-      setAuthorized(true);
+      return;
     }
+    const payload = getTokenPayload();
+    if (payload?.role !== "ADMIN") {
+      router.replace("/auth/login");
+      return;
+    }
+    setAuthorized(true);
   }, [router]);
 
   if (!authorized) {

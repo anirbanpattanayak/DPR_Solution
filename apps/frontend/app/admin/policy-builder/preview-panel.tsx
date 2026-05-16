@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState, useCallback } from "react";
 import { usePolicyBuilderStore } from "@/store/policy-builder";
 import { adminApi, type ApiResponse } from "@/lib/admin-api";
+import { useToastStore } from "@/components/ui/toast";
+import { Spinner } from "@/components/ui/spinner";
 
 interface PreviewResponse {
   result: boolean;
@@ -10,42 +12,46 @@ interface PreviewResponse {
   explanation: string[];
 }
 
-export function PolicyPreviewPanel() {
-  const store = usePolicyBuilderStore();
+function PolicyPreviewPanelInner() {
+  const tree = usePolicyBuilderStore((s) => s.tree);
+  const previewResult = usePolicyBuilderStore((s) => s.previewResult);
+  const setPreviewResult = usePolicyBuilderStore((s) => s.setPreviewResult);
+  const toast = useToastStore();
+
   const [userId, setUserId] = useState("user-1");
   const [userRole, setUserRole] = useState("ADMIN");
   const [resourceStatus, setResourceStatus] = useState("draft");
   const [resourceCreatedBy, setResourceCreatedBy] = useState("user-1");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  const handlePreview = async () => {
-    if (!store.tree) return;
+  const handlePreview = useCallback(async () => {
+    if (!tree) {
+      toast.add("Build a tree first to preview", "error");
+      return;
+    }
     setLoading(true);
-    setError("");
     try {
       const res = await adminApi<ApiResponse<PreviewResponse>>("/v1/admin/policy/preview", {
         body: {
-          tree: store.tree,
+          tree,
           context: {
             user: { id: userId, role: userRole, companyId: null },
             resource: { status: resourceStatus, createdBy: resourceCreatedBy },
           },
         },
       });
-      store.setPreviewResult({ decision: res.data.decision, explanation: res.data.explanation });
+      setPreviewResult({ decision: res.data.decision, explanation: res.data.explanation });
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Preview failed");
+      toast.add(e instanceof Error ? e.message : "Preview failed", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [tree, userId, userRole, resourceStatus, resourceCreatedBy, setPreviewResult, toast]);
 
   return (
-    <div className="w-72 border-l border-line bg-white p-4 flex flex-col gap-3 overflow-auto">
+    <div className="bg-white border border-line rounded-lg p-4 space-y-3">
       <h3 className="font-bold text-sm text-ink">Preview</h3>
 
-      {/* Context Inputs */}
       <div className="space-y-2">
         <label className="block text-xs text-ink/60">
           User ID
@@ -70,22 +76,20 @@ export function PolicyPreviewPanel() {
 
       <button
         onClick={handlePreview}
-        disabled={loading || !store.tree}
-        className="w-full py-1.5 bg-accent text-white rounded text-xs font-medium disabled:opacity-50"
+        disabled={loading || !tree}
+        className="w-full py-1.5 bg-accent text-white rounded text-xs font-medium disabled:opacity-50 flex items-center justify-center gap-2"
       >
+        {loading && <Spinner />}
         {loading ? "Evaluating..." : "Run Preview"}
       </button>
 
-      {error && <p className="text-xs text-danger">{error}</p>}
-
-      {/* Result */}
-      {store.previewResult && (
+      {previewResult && (
         <div className="space-y-2">
-          <div className={`text-center py-2 rounded font-bold text-sm ${store.previewResult.decision === "ALLOW" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-            {store.previewResult.decision}
+          <div className={`text-center py-2 rounded font-bold text-sm ${previewResult.decision === "ALLOW" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+            {previewResult.decision}
           </div>
           <div className="text-xs space-y-0.5 font-mono bg-gray-50 p-2 rounded max-h-48 overflow-auto">
-            {store.previewResult.explanation.map((line, i) => (
+            {previewResult.explanation.map((line, i) => (
               <p key={i} className="whitespace-pre">{line}</p>
             ))}
           </div>
@@ -94,3 +98,5 @@ export function PolicyPreviewPanel() {
     </div>
   );
 }
+
+export const PolicyPreviewPanel = memo(PolicyPreviewPanelInner);

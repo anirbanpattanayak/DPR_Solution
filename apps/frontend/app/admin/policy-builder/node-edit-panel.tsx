@@ -1,11 +1,13 @@
 "use client";
 
+import { memo, useCallback } from "react";
 import { usePolicyBuilderStore, type UiTreeNode } from "@/store/policy-builder";
+import { parseTypedValue, sanitizeFieldPath } from "@/lib/sanitize";
 
-const LOGICAL_OPS = ["and", "or", "not"];
-const COMPARISON_OPS = ["eq", "ne", "gt", "lt", "gte", "lte"];
+const LOGICAL_OPS = ["and", "or", "not"] as const;
+const COMPARISON_OPS = ["eq", "ne", "gt", "lt", "gte", "lte"] as const;
 
-const FIELD_GROUPS = {
+const FIELD_GROUPS: Record<string, string[]> = {
   user: ["id", "role", "companyId"],
   resource: ["status", "createdBy", "projectId", "sectionId", "chainage", "date"],
 };
@@ -20,9 +22,28 @@ function findNode(tree: UiTreeNode | null, id: string): UiTreeNode | null {
   return null;
 }
 
-export function NodeEditPanel() {
-  const { tree, selectedNodeId, updateNode } = usePolicyBuilderStore();
+function NodeEditPanelInner() {
+  const tree = usePolicyBuilderStore((s) => s.tree);
+  const selectedNodeId = usePolicyBuilderStore((s) => s.selectedNodeId);
+  const updateNode = usePolicyBuilderStore((s) => s.updateNode);
+
   const node = selectedNodeId ? findNode(tree, selectedNodeId) : null;
+
+  const handleOperatorChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!selectedNodeId) return;
+    updateNode(selectedNodeId, { operator: e.target.value });
+  }, [selectedNodeId, updateNode]);
+
+  const handleFieldChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!selectedNodeId) return;
+    updateNode(selectedNodeId, { field: sanitizeFieldPath(e.target.value) });
+  }, [selectedNodeId, updateNode]);
+
+  const handleValueChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedNodeId) return;
+    const parsed = parseTypedValue(e.target.value);
+    updateNode(selectedNodeId, { value: parsed });
+  }, [selectedNodeId, updateNode]);
 
   if (!node) {
     return (
@@ -42,7 +63,7 @@ export function NodeEditPanel() {
           Operator
           <select
             value={node.operator ?? "and"}
-            onChange={(e) => updateNode(node.id, { operator: e.target.value })}
+            onChange={handleOperatorChange}
             className="mt-0.5 w-full border border-line rounded px-2 py-1 text-xs"
           >
             {LOGICAL_OPS.map((op) => <option key={op} value={op}>{op.toUpperCase()}</option>)}
@@ -56,7 +77,7 @@ export function NodeEditPanel() {
             Operator
             <select
               value={node.operator ?? "eq"}
-              onChange={(e) => updateNode(node.id, { operator: e.target.value })}
+              onChange={handleOperatorChange}
               className="mt-0.5 w-full border border-line rounded px-2 py-1 text-xs"
             >
               {COMPARISON_OPS.map((op) => <option key={op} value={op}>{op}</option>)}
@@ -67,7 +88,7 @@ export function NodeEditPanel() {
             Field
             <select
               value={node.field ?? ""}
-              onChange={(e) => updateNode(node.id, { field: e.target.value })}
+              onChange={handleFieldChange}
               className="mt-0.5 w-full border border-line rounded px-2 py-1 text-xs"
             >
               <option value="">Select field...</option>
@@ -83,20 +104,19 @@ export function NodeEditPanel() {
             Value
             <input
               value={String(node.value ?? "")}
-              onChange={(e) => {
-                const v = e.target.value;
-                let parsed: string | number | boolean = v;
-                if (v === "true") parsed = true;
-                else if (v === "false") parsed = false;
-                else if (v !== "" && !isNaN(Number(v))) parsed = Number(v);
-                updateNode(node.id, { value: parsed });
-              }}
+              onChange={handleValueChange}
               className="mt-0.5 w-full border border-line rounded px-2 py-1 text-xs"
-              placeholder="Value (string, number, or boolean)"
+              placeholder="string, number, or boolean"
             />
           </label>
+
+          <p className="text-[10px] text-ink/30">
+            Type: {typeof node.value === "boolean" ? "boolean" : typeof node.value === "number" ? "number" : "string"}
+          </p>
         </>
       )}
     </div>
   );
 }
+
+export const NodeEditPanel = memo(NodeEditPanelInner);

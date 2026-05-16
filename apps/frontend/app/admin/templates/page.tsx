@@ -1,75 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { adminApi, type ApiResponse } from "@/lib/admin-api";
-import { usePolicyBuilderStore, type UiTreeNode } from "@/store/policy-builder";
+import { useTemplates } from "@/hooks";
+import { usePolicyBuilderStore } from "@/store/policy-builder";
 import { dslToTree } from "@/lib/dsl-tree";
-
-interface Template {
-  id: string;
-  name: string;
-  description: string | null;
-  category: string | null;
-  conditionDsl: Record<string, unknown>;
-  module: string | null;
-  action: string | null;
-}
+import { PageLoader, Spinner } from "@/components/ui/spinner";
+import { PageHeader } from "@/components/ui/page-header";
+import { useToastStore } from "@/components/ui/toast";
+import type { Template } from "@/types";
 
 export default function TemplatesPage() {
-  const [templates, setTemplates] = useState<Template[]>([]);
+  const { templates, loading, create } = useTemplates();
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [error, setError] = useState("");
+  const [creating, setCreating] = useState(false);
   const router = useRouter();
   const store = usePolicyBuilderStore();
+  const toast = useToastStore();
 
-  useEffect(() => {
-    adminApi<ApiResponse<Template[]>>("/v1/admin/policy-templates")
-      .then((r) => setTemplates(r.data))
-      .catch((e) => setError(e.message));
-  }, []);
-
-  const handleApply = (template: Template) => {
+  const handleApply = useCallback((template: Template) => {
     store.reset();
     store.setTree(dslToTree(template.conditionDsl));
     if (template.module) store.setMetadata({ module: template.module });
     if (template.action) store.setMetadata({ action: template.action });
     router.push("/admin/policy-builder");
-  };
+  }, [store, router]);
 
-  const handleCreate = async () => {
-    if (!name) return;
-    if (!store.tree) { setError("Build a policy first to save as template"); return; }
-    await adminApi("/v1/admin/policy-templates", {
-      body: { name, description, category, conditionDsl: store.tree },
-    });
-    setShowCreate(false);
-    setName(""); setDescription(""); setCategory("");
-    const r = await adminApi<ApiResponse<Template[]>>("/v1/admin/policy-templates");
-    setTemplates(r.data);
-  };
+  const handleCreate = useCallback(async () => {
+    if (!name) { toast.add("Template name is required", "error"); return; }
+    if (!store.tree) { toast.add("Build a policy first to save as template", "error"); return; }
+    setCreating(true);
+    try {
+      await create({ name, description, category, conditionDsl: store.tree });
+      setShowCreate(false);
+      setName(""); setDescription(""); setCategory("");
+    } finally {
+      setCreating(false);
+    }
+  }, [name, description, category, store.tree, create, toast]);
+
+  if (loading) return <PageLoader />;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-ink">Policy Templates</h2>
-        <button onClick={() => setShowCreate(!showCreate)} className="px-4 py-2 bg-accent text-white rounded-md text-sm font-medium">
-          + Create Template
-        </button>
-      </div>
-
-      {error && <p className="text-danger text-sm">{error}</p>}
+      <PageHeader
+        title="Policy Templates"
+        action={<button onClick={() => setShowCreate(!showCreate)} className="px-4 py-2 bg-accent text-white rounded-md text-sm font-medium">+ Create Template</button>}
+      />
 
       {showCreate && (
         <div className="bg-white border border-line rounded-lg p-4 space-y-3">
-          <input placeholder="Template name" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-line rounded px-3 py-1.5 text-sm" />
+          <input placeholder="Template name *" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-line rounded px-3 py-1.5 text-sm" />
           <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-line rounded px-3 py-1.5 text-sm" />
           <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} className="w-full border border-line rounded px-3 py-1.5 text-sm" />
           <p className="text-xs text-ink/50">Current policy builder tree will be saved as the template DSL.</p>
-          <button onClick={handleCreate} className="px-4 py-1.5 bg-accent text-white rounded text-sm">Save Template</button>
+          <button onClick={handleCreate} disabled={creating || !name} className="px-4 py-1.5 bg-accent text-white rounded text-sm disabled:opacity-50 flex items-center gap-2">
+            {creating && <Spinner />}
+            Save Template
+          </button>
         </div>
       )}
 
@@ -89,7 +80,7 @@ export default function TemplatesPage() {
         ))}
       </div>
 
-      {templates.length === 0 && !error && <p className="text-center py-8 text-ink/40">No templates yet</p>}
+      {templates.length === 0 && <p className="text-center py-8 text-ink/40">No templates yet</p>}
     </div>
   );
 }
