@@ -70,10 +70,14 @@ export class AuthService {
     return this.usersService.findById(userId);
   }
 
-  private async issueAccessToken(user: Pick<SafeUser, 'id' | 'email'>): Promise<string> {
+  private async issueAccessToken(
+    user: Pick<SafeUser, 'id' | 'email'> & { role?: string; tenantId?: string | null }
+  ): Promise<string> {
     const payload: JwtPayload = {
       sub: user.id,
-      email: user.email
+      email: user.email,
+      role: user.role ?? 'USER',
+      tenantId: user.tenantId ?? null
     };
 
     return this.jwtService.signAsync(payload, {
@@ -83,7 +87,7 @@ export class AuthService {
   }
 
   private toSafeUser(user: SafeUser | UserWithPasswordHash): SafeUser {
-    const { id, email, name, createdAt, updatedAt } = user;
-    return { id, email, name, createdAt, updatedAt };
+    const { id, email, name, role, tenantId, createdAt, updatedAt } = user;
+    return { id, email, name, role, tenantId, createdAt, updatedAt };
   }
 }

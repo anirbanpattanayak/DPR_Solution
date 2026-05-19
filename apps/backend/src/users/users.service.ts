@@ -3,6 +3,16 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service';
 import type { SafeUser, UserWithPasswordHash } from '../common/interfaces/safe-user.interface';
 
+const SAFE_USER_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  role: true,
+  tenantId: true,
+  createdAt: true,
+  updatedAt: true
+} as const;
+
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -12,13 +22,7 @@ export class UsersService {
 
     return (await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true
-      }
+      select: SAFE_USER_SELECT
     })) as SafeUser | null;
   }
 
@@ -27,27 +31,14 @@ export class UsersService {
 
     return (await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true,
-        passwordHash: true
-      }
+      select: { ...SAFE_USER_SELECT, passwordHash: true }
     })) as UserWithPasswordHash | null;
   }
 
   async findById(id: string): Promise<SafeUser> {
     const user = (await this.prisma.user.findUnique({
       where: { id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true
-      }
+      select: SAFE_USER_SELECT
     })) as SafeUser | null;
 
     if (!user) {
@@ -75,13 +66,7 @@ export class UsersService {
         name: input.name,
         passwordHash: input.passwordHash
       },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true
-      }
+      select: SAFE_USER_SELECT
     });
   }
 }

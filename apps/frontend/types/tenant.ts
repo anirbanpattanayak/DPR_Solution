@@ -4,6 +4,7 @@ export interface Tenant {
   slug: string;
   isActive: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateTenantPayload {

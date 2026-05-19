@@ -22,6 +22,10 @@ const PERMISSIONS = [
   { module: 'role', action: 'assign' },
   { module: 'permission', action: 'create' },
   { module: 'permission', action: 'view' },
+  { module: 'policy', action: 'create' },
+  { module: 'policy', action: 'view' },
+  { module: 'tenant', action: 'create' },
+  { module: 'tenant', action: 'view' },
 ];
 
 /** Role definitions with their assigned permissions */
@@ -82,20 +86,31 @@ async function seedRoles() {
   }
 }
 
-async function seedAdminUser() {
-  const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@dpr.local';
-  const password = process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe123!';
+async function seedDefaultTenant() {
+  const tenant = await prisma.tenant.upsert({
+    where: { slug: 'default' },
+    update: {},
+    create: { name: 'Default Organization', slug: 'default', isActive: true },
+  });
+  console.log(`Seeded default tenant: ${tenant.name} (${tenant.id})`);
+  return tenant.id;
+}
+
+async function seedAdminUser(tenantId: string) {
+  const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@admin.com';
+  const password = process.env.SEED_ADMIN_PASSWORD ?? 'admin@123';
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await prisma.user.upsert({
     where: { email },
-    update: { passwordHash, name: 'DPR Admin', role: UserRole.ADMIN, status: UserStatus.ACTIVE },
+    update: { passwordHash, name: 'Admin', role: UserRole.ADMIN, status: UserStatus.ACTIVE, tenantId },
     create: {
       email,
       passwordHash,
-      name: 'DPR Admin',
+      name: 'Admin',
       role: UserRole.ADMIN,
       status: UserStatus.ACTIVE,
+      tenantId,
       emailVerifiedAt: new Date(),
     },
   });
@@ -113,14 +128,15 @@ async function seedAdminUser() {
     }
   }
 
-  console.log(`Seeded admin user: ${email} with Super Admin role`);
+  console.log(`Seeded admin user: ${email} (password: ${password}) with Super Admin role`);
 }
 
 async function main() {
   loadDbEnv();
   await seedPermissions();
   await seedRoles();
-  await seedAdminUser();
+  const tenantId = await seedDefaultTenant();
+  await seedAdminUser(tenantId);
   console.log('Seed completed successfully');
 }
 

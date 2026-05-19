@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authRequest, extractAuthToken } from "@/lib/api";
+import { AUTH_TOKEN_KEY } from "@/lib/auth-constants";
 import {
   validateLogin,
   validateSignup,
@@ -67,11 +68,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       const token = extractAuthToken(response);
 
       if (token) {
-        window.localStorage.setItem("dpr_auth_token", token);
+        window.localStorage.setItem(AUTH_TOKEN_KEY, token);
       }
 
       setSuccessMessage(mode === "login" ? "Signed in successfully." : "Account created successfully.");
-      router.push("/");
+      router.push("/admin/dashboard");
       router.refresh();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong.";

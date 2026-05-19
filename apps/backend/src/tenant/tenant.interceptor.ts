@@ -2,9 +2,8 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Observable } from 'rxjs';
 
 /**
- * Extracts tenantId from JWT payload or X-Tenant-Id header.
- * Attaches to request.tenantId for downstream use.
- * Priority: JWT > Header
+ * Extracts tenantId from authenticated user (JWT only).
+ * X-Tenant-Id header is NOT trusted — Zero Trust principle.
  */
 @Injectable()
 export class TenantInterceptor implements NestInterceptor {
@@ -12,15 +11,8 @@ export class TenantInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-    // Priority 1: tenantId from authenticated user (JWT)
     if (user?.tenantId) {
       request.tenantId = user.tenantId;
-    } else {
-      // Priority 2: X-Tenant-Id header (for service-to-service or pre-auth)
-      const headerTenantId = request.headers['x-tenant-id'];
-      if (headerTenantId && typeof headerTenantId === 'string') {
-        request.tenantId = headerTenantId;
-      }
     }
 
     return next.handle();

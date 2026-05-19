@@ -12,18 +12,30 @@ export default function TenantsPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [creating, setCreating] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const handleCreate = useCallback(async () => {
-    if (!name || !slug) return;
+    if (!name.trim() || !slug.trim()) return;
     setCreating(true);
     try {
-      await create({ name, slug });
+      await create({ name: name.trim(), slug: slug.trim() });
       setShowCreate(false);
       setName(""); setSlug("");
     } finally {
       setCreating(false);
     }
   }, [name, slug, create]);
+
+  const handleToggle = useCallback(async (id: string, isActive: boolean) => {
+    setTogglingId(id);
+    try {
+      await toggleActive(id, isActive);
+    } finally {
+      setTogglingId(null);
+      setConfirmId(null);
+    }
+  }, [toggleActive]);
 
   if (loading) return <PageLoader />;
 
@@ -44,7 +56,7 @@ export default function TenantsPage() {
             Slug
             <input value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-0.5 w-full border border-line rounded px-3 py-1.5 text-sm" placeholder="my-company" />
           </label>
-          <button onClick={handleCreate} disabled={creating || !name || !slug} className="px-4 py-1.5 bg-accent text-white rounded text-sm disabled:opacity-50 flex items-center gap-2">
+          <button onClick={handleCreate} disabled={creating || !name.trim() || !slug.trim()} className="px-4 py-1.5 bg-accent text-white rounded text-sm disabled:opacity-50 flex items-center gap-2">
             {creating && <Spinner />}
             Create
           </button>
@@ -72,9 +84,18 @@ export default function TenantsPage() {
                 </td>
                 <td className="px-4 py-2 text-xs text-ink/50">{new Date(t.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-2 text-right">
-                  <button onClick={() => toggleActive(t.id, t.isActive)} className="text-xs text-accent hover:underline">
-                    {t.isActive ? "Disable" : "Enable"}
-                  </button>
+                  {confirmId === t.id ? (
+                    <span className="space-x-2">
+                      <button onClick={() => handleToggle(t.id, t.isActive)} disabled={togglingId === t.id} className="text-danger text-xs font-bold hover:underline disabled:opacity-50">
+                        {togglingId === t.id ? "..." : "Confirm"}
+                      </button>
+                      <button onClick={() => setConfirmId(null)} className="text-ink/50 text-xs hover:underline">Cancel</button>
+                    </span>
+                  ) : (
+                    <button onClick={() => setConfirmId(t.id)} className="text-xs text-accent hover:underline">
+                      {t.isActive ? "Disable" : "Enable"}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

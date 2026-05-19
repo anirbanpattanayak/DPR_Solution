@@ -5,22 +5,36 @@ export interface Policy {
   name: string | null;
   module: string;
   action: string;
+  condition: string;
+  conditionDsl: Record<string, unknown> | null;
   effect: Effect;
+  priority: number;
   category: string | null;
   tags: string[];
   version: number;
+  riskLevel: string | null;
   isActive: boolean;
   description: string | null;
+  tenantId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface PolicyUiData {
-  tree: UiTreeNode;
-  name: string;
+  id: string;
+  tree: UiTreeNode | null;
+  name: string | null;
+  description: string | null;
   module: string;
   action: string;
   effect: Effect;
-  category: string;
+  priority: number;
+  category: string | null;
   tags: string[];
+  version: number;
+  rawDsl: Record<string, unknown> | null;
+  condition: string;
+  lastUpdated: string;
 }
 
 export interface UiTreeNode {
@@ -36,13 +50,23 @@ export interface UiTreeNode {
 
 export interface PreviewContext {
   user: { id: string; role: string; companyId: string | null };
-  resource: { status: string; createdBy: string };
+  resource: Record<string, unknown>;
 }
 
 export interface PreviewResponse {
   result: boolean;
   decision: string;
+  tree: UiTreeNode | null;
+  traceTree: TraceNode | null;
   explanation: string[];
+}
+
+export interface TraceNode {
+  label: string;
+  type: "operator" | "comparison";
+  result: boolean;
+  message?: string;
+  children?: TraceNode[];
 }
 
 export interface Template {
@@ -53,4 +77,6 @@ export interface Template {
   conditionDsl: Record<string, unknown>;
   module: string | null;
   action: string | null;
+  tenantId: string | null;
+  createdAt: string;
 }

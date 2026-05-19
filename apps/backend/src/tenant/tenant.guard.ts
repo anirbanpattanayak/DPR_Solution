@@ -1,30 +1,40 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+
+import { SKIP_TENANT_GUARD } from '../common/decorators/skip-tenant-guard.decorator';
 
 /**
- * Validates tenant isolation:
- * - user.tenantId must match request.tenantId
- * - Blocks cross-tenant access attempts
- * - Skips validation if no tenantId is set (backward compat)
+ * Global tenant isolation guard.
+ * Enforces that authenticated users have a tenantId.
+ * Attaches tenantId to request for downstream use.
+ * Skips routes decorated with @SkipTenantGuard().
+ * Skips unauthenticated requests (auth guard handles those).
  */
 @Injectable()
 export class TenantGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
   canActivate(context: ExecutionContext): boolean {
+    const skip = this.reflector.getAllAndOverride<boolean>(SKIP_TENANT_GUARD, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (skip) return true;
+
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    const requestTenantId = request.tenantId;
 
-    // No tenant context = skip (backward compat for non-tenant routes)
-    if (!requestTenantId) return true;
+    // No user = unauthenticated route (JwtAuthGuard will reject if needed)
+    if (!user) return true;
 
-    // Authenticated user must belong to the requested tenant
-    if (!user?.tenantId) {
+    // Authenticated user MUST have a tenantId
+    if (!user.tenantId) {
       throw new ForbiddenException('User has no tenant assignment');
     }
 
-    if (user.tenantId !== requestTenantId) {
-      throw new ForbiddenException('Cross-tenant access denied');
-    }
-
+    // Attach tenantId to request for downstream services
+    request.tenantId = user.tenantId;
     return true;
   }
 }

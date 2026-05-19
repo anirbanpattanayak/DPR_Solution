@@ -46,7 +46,7 @@ export default function PolicyBuilderPage() {
       policyService.getUi(editId)
         .then((data) => {
           store.setTree(data.tree);
-          store.setMetadata({ policyId: editId, name: data.name, module: data.module, action: data.action, effect: data.effect, category: data.category ?? "", tags: data.tags ?? [] });
+          store.setMetadata({ policyId: editId, name: data.name ?? "", module: data.module, action: data.action, effect: data.effect, category: data.category ?? "", tags: data.tags ?? [] });
         })
         .catch((e: Error) => toast.add(e.message, "error"));
     } else {

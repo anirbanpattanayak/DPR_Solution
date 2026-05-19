@@ -3,18 +3,22 @@
 import { useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePolicies } from "@/hooks";
-import { useAsync } from "@/hooks";
-import { policyService } from "@/services";
 import { PageLoader } from "@/components/ui/spinner";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
-import type { Policy } from "@/types";
+
+const RISK_COLORS: Record<string, "danger" | "accent" | "neutral"> = {
+  high: "danger",
+  medium: "accent",
+  low: "neutral",
+};
 
 export default function PoliciesPage() {
   const { policies, loading, remove } = usePolicies();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const categories = useMemo(
     () => [...new Set(policies.map((p) => p.category).filter(Boolean))] as string[],
@@ -32,7 +36,7 @@ export default function PoliciesPage() {
 
   const handleDelete = useCallback(async (id: string) => {
     setDeletingId(id);
-    try { await remove(id); } finally { setDeletingId(null); }
+    try { await remove(id); } finally { setDeletingId(null); setConfirmId(null); }
   }, [remove]);
 
   if (loading) return <PageLoader />;
@@ -59,30 +63,44 @@ export default function PoliciesPage() {
               <th className="text-left px-4 py-2 font-medium">Name</th>
               <th className="text-left px-4 py-2 font-medium">Module.Action</th>
               <th className="text-left px-4 py-2 font-medium">Effect</th>
+              <th className="text-left px-4 py-2 font-medium">Risk</th>
               <th className="text-left px-4 py-2 font-medium">Category</th>
-              <th className="text-left px-4 py-2 font-medium">Tags</th>
               <th className="text-left px-4 py-2 font-medium">v</th>
+              <th className="text-left px-4 py-2 font-medium">Updated</th>
               <th className="text-right px-4 py-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((p) => (
               <tr key={p.id} className="border-b border-line last:border-0 hover:bg-gray-50">
-                <td className="px-4 py-2 font-medium">{p.name ?? "—"}</td>
+                <td className="px-4 py-2">
+                  <div className="font-medium">{p.name ?? "—"}</div>
+                  {p.description && <div className="text-xs text-ink/50 truncate max-w-[200px]">{p.description}</div>}
+                </td>
                 <td className="px-4 py-2 font-mono text-xs">{p.module}.{p.action}</td>
                 <td className="px-4 py-2">
                   <Badge variant={p.effect === "ALLOW" ? "success" : "danger"}>{p.effect}</Badge>
                 </td>
-                <td className="px-4 py-2 text-ink/60">{p.category ?? "—"}</td>
                 <td className="px-4 py-2">
-                  {p.tags?.map((t) => <Badge key={t} variant="accent">{t}</Badge>)}
+                  {p.riskLevel ? (
+                    <Badge variant={RISK_COLORS[p.riskLevel.toLowerCase()] ?? "neutral"}>{p.riskLevel}</Badge>
+                  ) : "—"}
                 </td>
+                <td className="px-4 py-2 text-ink/60">{p.category ?? "—"}</td>
                 <td className="px-4 py-2 text-ink/50">v{p.version}</td>
+                <td className="px-4 py-2 text-xs text-ink/50">{new Date(p.updatedAt).toLocaleDateString()}</td>
                 <td className="px-4 py-2 text-right space-x-2">
                   <Link href={`/admin/policy-builder?id=${p.id}`} className="text-accent text-xs hover:underline">Edit</Link>
-                  <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} className="text-danger text-xs hover:underline disabled:opacity-50">
-                    {deletingId === p.id ? "..." : "Delete"}
-                  </button>
+                  {confirmId === p.id ? (
+                    <>
+                      <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} className="text-danger text-xs font-bold hover:underline disabled:opacity-50">
+                        {deletingId === p.id ? "..." : "Confirm"}
+                      </button>
+                      <button onClick={() => setConfirmId(null)} className="text-ink/50 text-xs hover:underline">Cancel</button>
+                    </>
+                  ) : (
+                    <button onClick={() => setConfirmId(p.id)} className="text-danger text-xs hover:underline">Delete</button>
+                  )}
                 </td>
               </tr>
             ))}

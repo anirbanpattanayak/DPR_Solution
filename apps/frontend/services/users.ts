@@ -6,5 +6,5 @@ export const userService = {
     adminApi(`/v1/admin/users/${userId}/tenant`, { method: "PATCH", body: { tenantId } }),
 
   assignRole: (data: AssignRolePayload) =>
-    adminApi("/v1/access-control/user-roles", { body: data }),
+    adminApi("/v1/user-roles", { body: data }),
 };

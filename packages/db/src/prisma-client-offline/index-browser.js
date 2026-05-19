@@ -121,6 +121,15 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.TenantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -128,15 +137,130 @@ exports.Prisma.UserScalarFieldEnum = {
   name: 'name',
   role: 'role',
   status: 'status',
+  companyId: 'companyId',
+  tenantId: 'tenantId',
   emailVerifiedAt: 'emailVerifiedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.RoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdBy: 'createdBy',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+};
+
+exports.Prisma.PermissionScalarFieldEnum = {
+  id: 'id',
+  module: 'module',
+  action: 'action'
+};
+
+exports.Prisma.RolePermissionScalarFieldEnum = {
+  roleId: 'roleId',
+  permissionId: 'permissionId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserRoleAssignmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roleId: 'roleId',
+  projectId: 'projectId',
+  assignedBy: 'assignedBy',
+  assignedAt: 'assignedAt',
+  deletedAt: 'deletedAt'
+};
+
+exports.Prisma.UserProjectMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectId: 'projectId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserSectionMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sectionId: 'sectionId',
+  projectId: 'projectId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserChainageMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sectionId: 'sectionId',
+  projectId: 'projectId',
+  startChainage: 'startChainage',
+  endChainage: 'endChainage',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.PolicyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  module: 'module',
+  action: 'action',
+  condition: 'condition',
+  conditionDsl: 'conditionDsl',
+  effect: 'effect',
+  priority: 'priority',
+  description: 'description',
+  category: 'category',
+  tags: 'tags',
+  version: 'version',
+  riskLevel: 'riskLevel',
+  isActive: 'isActive',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PolicyTemplateScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  conditionDsl: 'conditionDsl',
+  module: 'module',
+  action: 'action',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  module: 'module',
+  resourceId: 'resourceId',
+  decision: 'decision',
+  reason: 'reason',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -147,6 +271,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
@@ -159,8 +289,24 @@ exports.UserStatus = exports.$Enums.UserStatus = {
   DISABLED: 'DISABLED'
 };
 
+exports.PolicyEffect = exports.$Enums.PolicyEffect = {
+  ALLOW: 'ALLOW',
+  DENY: 'DENY'
+};
+
 exports.Prisma.ModelName = {
-  User: 'User'
+  Tenant: 'Tenant',
+  User: 'User',
+  Role: 'Role',
+  Permission: 'Permission',
+  RolePermission: 'RolePermission',
+  UserRoleAssignment: 'UserRoleAssignment',
+  UserProjectMap: 'UserProjectMap',
+  UserSectionMap: 'UserSectionMap',
+  UserChainageMap: 'UserChainageMap',
+  Policy: 'Policy',
+  PolicyTemplate: 'PolicyTemplate',
+  AuditLog: 'AuditLog'
 };
 
 /**

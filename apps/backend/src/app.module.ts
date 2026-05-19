@@ -17,6 +17,7 @@ import { DprModule } from './dpr/dpr.module';
 import { RedisModule } from './redis/redis.module';
 import { TenantModule } from './tenant/tenant.module';
 import { AdminModule } from './admin/admin.module';
+import { TenantGuard } from './tenant/tenant.guard';
 import { validateEnv, type AppEnv } from './config/env.validation';
 
 @Module({
@@ -61,6 +62,10 @@ import { validateEnv, type AppEnv } from './config/env.validation';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: TenantGuard
     }
   ]
 })

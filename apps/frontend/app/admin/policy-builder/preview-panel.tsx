@@ -2,15 +2,9 @@
 
 import { memo, useState, useCallback } from "react";
 import { usePolicyBuilderStore } from "@/store/policy-builder";
-import { adminApi, type ApiResponse } from "@/lib/admin-api";
+import { policyService } from "@/services";
 import { useToastStore } from "@/components/ui/toast";
 import { Spinner } from "@/components/ui/spinner";
-
-interface PreviewResponse {
-  result: boolean;
-  decision: string;
-  explanation: string[];
-}
 
 function PolicyPreviewPanelInner() {
   const tree = usePolicyBuilderStore((s) => s.tree);
@@ -31,16 +25,11 @@ function PolicyPreviewPanelInner() {
     }
     setLoading(true);
     try {
-      const res = await adminApi<ApiResponse<PreviewResponse>>("/v1/admin/policy/preview", {
-        body: {
-          tree,
-          context: {
-            user: { id: userId, role: userRole, companyId: null },
-            resource: { status: resourceStatus, createdBy: resourceCreatedBy },
-          },
-        },
+      const res = await policyService.preview(tree, {
+        user: { id: userId, role: userRole, companyId: null },
+        resource: { status: resourceStatus, createdBy: resourceCreatedBy },
       });
-      setPreviewResult({ decision: res.data.decision, explanation: res.data.explanation });
+      setPreviewResult({ decision: res.decision, explanation: res.explanation });
     } catch (e: unknown) {
       toast.add(e instanceof Error ? e.message : "Preview failed", "error");
     } finally {

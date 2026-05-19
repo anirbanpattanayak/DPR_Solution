@@ -3,7 +3,9 @@ import { Controller, Get } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisCacheService } from '../redis/redis-cache.service';
 import { AuditService } from '../audit/audit.service';
+import { SkipTenantGuard } from '../common/decorators/skip-tenant-guard.decorator';
 
+@SkipTenantGuard()
 @Controller('health')
 export class HealthController {
   constructor(

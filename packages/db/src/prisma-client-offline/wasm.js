@@ -93,6 +93,15 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.TenantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -100,15 +109,130 @@ exports.Prisma.UserScalarFieldEnum = {
   name: 'name',
   role: 'role',
   status: 'status',
+  companyId: 'companyId',
+  tenantId: 'tenantId',
   emailVerifiedAt: 'emailVerifiedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.RoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdBy: 'createdBy',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+};
+
+exports.Prisma.PermissionScalarFieldEnum = {
+  id: 'id',
+  module: 'module',
+  action: 'action'
+};
+
+exports.Prisma.RolePermissionScalarFieldEnum = {
+  roleId: 'roleId',
+  permissionId: 'permissionId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserRoleAssignmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roleId: 'roleId',
+  projectId: 'projectId',
+  assignedBy: 'assignedBy',
+  assignedAt: 'assignedAt',
+  deletedAt: 'deletedAt'
+};
+
+exports.Prisma.UserProjectMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectId: 'projectId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserSectionMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sectionId: 'sectionId',
+  projectId: 'projectId',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.UserChainageMapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sectionId: 'sectionId',
+  projectId: 'projectId',
+  startChainage: 'startChainage',
+  endChainage: 'endChainage',
+  assignedAt: 'assignedAt'
+};
+
+exports.Prisma.PolicyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  module: 'module',
+  action: 'action',
+  condition: 'condition',
+  conditionDsl: 'conditionDsl',
+  effect: 'effect',
+  priority: 'priority',
+  description: 'description',
+  category: 'category',
+  tags: 'tags',
+  version: 'version',
+  riskLevel: 'riskLevel',
+  isActive: 'isActive',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PolicyTemplateScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  conditionDsl: 'conditionDsl',
+  module: 'module',
+  action: 'action',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  module: 'module',
+  resourceId: 'resourceId',
+  decision: 'decision',
+  reason: 'reason',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  tenantId: 'tenantId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -119,6 +243,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
@@ -131,8 +261,24 @@ exports.UserStatus = exports.$Enums.UserStatus = {
   DISABLED: 'DISABLED'
 };
 
+exports.PolicyEffect = exports.$Enums.PolicyEffect = {
+  ALLOW: 'ALLOW',
+  DENY: 'DENY'
+};
+
 exports.Prisma.ModelName = {
-  User: 'User'
+  Tenant: 'Tenant',
+  User: 'User',
+  Role: 'Role',
+  Permission: 'Permission',
+  RolePermission: 'RolePermission',
+  UserRoleAssignment: 'UserRoleAssignment',
+  UserProjectMap: 'UserProjectMap',
+  UserSectionMap: 'UserSectionMap',
+  UserChainageMap: 'UserChainageMap',
+  Policy: 'Policy',
+  PolicyTemplate: 'PolicyTemplate',
+  AuditLog: 'AuditLog'
 };
 /**
  * Create the Client
@@ -145,7 +291,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "D:\\DPR_Solution\\packages\\db\\src\\prisma-client-offline",
+      "value": "D:\\MERN\\DPR Solution\\packages\\db\\src\\prisma-client-offline",
       "fromEnvVar": null
     },
     "config": {
@@ -159,11 +305,12 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "D:\\DPR_Solution\\packages\\db\\prisma\\schema.prisma",
+    "sourceFilePath": "D:\\MERN\\DPR Solution\\packages\\db\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null
+    "rootEnvPath": null,
+    "schemaEnvPath": "../../../../.env"
   },
   "relativePath": "../../prisma",
   "clientVersion": "6.19.3",
@@ -181,13 +328,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/prisma-client-offline\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nenum UserRole {\n  USER\n  ADMIN\n}\n\nenum UserStatus {\n  ACTIVE\n  INVITED\n  DISABLED\n}\n\nmodel User {\n  id              String     @id @default(uuid()) @db.Uuid\n  email           String     @unique @db.VarChar(254)\n  passwordHash    String     @map(\"password_hash\") @db.VarChar(255)\n  name            String?    @db.VarChar(120)\n  role            UserRole   @default(USER)\n  status          UserStatus @default(ACTIVE)\n  emailVerifiedAt DateTime?  @map(\"email_verified_at\") @db.Timestamptz(6)\n  lastLoginAt     DateTime?  @map(\"last_login_at\") @db.Timestamptz(6)\n  createdAt       DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt       DateTime   @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@index([status, createdAt])\n  @@map(\"users\")\n}\n",
-  "inlineSchemaHash": "18b9806b49118defd4fcd32d6c7a0536ec7133c8f3846e48387fc3c61d3b23a3",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/prisma-client-offline\"\n}\n\ndatasource db {\n  provider  = \"postgresql\"\n  url       = env(\"DATABASE_URL\")\n  directUrl = env(\"DIRECT_DATABASE_URL\")\n}\n\nenum UserRole {\n  USER\n  ADMIN\n}\n\nenum UserStatus {\n  ACTIVE\n  INVITED\n  DISABLED\n}\n\n// ─── PHASE 7: MULTI-TENANT ─────────────────────────────────────────────────────\n\nmodel Tenant {\n  id        String   @id @default(uuid()) @db.Uuid\n  name      String   @db.VarChar(200)\n  slug      String   @unique @db.VarChar(100)\n  isActive  Boolean  @default(true) @map(\"is_active\")\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt DateTime @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  users    User[]\n  roles    Role[]\n  policies Policy[]\n  audits   AuditLog[]\n\n  @@index([isActive])\n  @@map(\"tenants\")\n}\n\nmodel User {\n  id              String     @id @default(uuid()) @db.Uuid\n  email           String     @unique @db.VarChar(254)\n  passwordHash    String     @map(\"password_hash\") @db.VarChar(255)\n  name            String?    @db.VarChar(120)\n  role            UserRole   @default(USER)\n  status          UserStatus @default(ACTIVE)\n  companyId       String?    @map(\"company_id\") @db.Uuid\n  tenantId        String?    @map(\"tenant_id\") @db.Uuid\n  emailVerifiedAt DateTime?  @map(\"email_verified_at\") @db.Timestamptz(6)\n  lastLoginAt     DateTime?  @map(\"last_login_at\") @db.Timestamptz(6)\n  createdAt       DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt       DateTime   @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  tenant         Tenant?              @relation(fields: [tenantId], references: [id])\n  userRoles      UserRoleAssignment[]\n  projectScopes  UserProjectMap[]\n  sectionScopes  UserSectionMap[]\n  chainageScopes UserChainageMap[]\n\n  @@index([status, createdAt])\n  @@index([companyId])\n  @@index([tenantId])\n  @@map(\"users\")\n}\n\nmodel Role {\n  id          String    @id @default(uuid()) @db.Uuid\n  name        String    @unique @db.VarChar(100)\n  description String?   @db.VarChar(255)\n  createdBy   String?   @map(\"created_by\") @db.Uuid\n  tenantId    String?   @map(\"tenant_id\") @db.Uuid\n  createdAt   DateTime  @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  deletedAt   DateTime? @map(\"deleted_at\") @db.Timestamptz(6)\n\n  tenant          Tenant?              @relation(fields: [tenantId], references: [id])\n  rolePermissions RolePermission[]\n  userRoles       UserRoleAssignment[]\n\n  @@index([name])\n  @@index([deletedAt])\n  @@index([tenantId])\n  @@map(\"roles\")\n}\n\nmodel Permission {\n  id     String @id @default(uuid()) @db.Uuid\n  module String @db.VarChar(50)\n  action String @db.VarChar(50)\n\n  rolePermissions RolePermission[]\n\n  @@unique([module, action])\n  @@index([module])\n  @@index([module, action])\n  @@map(\"permissions\")\n}\n\nmodel RolePermission {\n  roleId       String   @map(\"role_id\") @db.Uuid\n  permissionId String   @map(\"permission_id\") @db.Uuid\n  assignedAt   DateTime @default(now()) @map(\"assigned_at\") @db.Timestamptz(6)\n\n  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)\n  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)\n\n  @@id([roleId, permissionId])\n  @@map(\"role_permissions\")\n}\n\nmodel UserRoleAssignment {\n  id         String    @id @default(uuid()) @db.Uuid\n  userId     String    @map(\"user_id\") @db.Uuid\n  roleId     String    @map(\"role_id\") @db.Uuid\n  projectId  String?   @map(\"project_id\") @db.Uuid\n  assignedBy String?   @map(\"assigned_by\") @db.Uuid\n  assignedAt DateTime  @default(now()) @map(\"assigned_at\") @db.Timestamptz(6)\n  deletedAt  DateTime? @map(\"deleted_at\") @db.Timestamptz(6)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade)\n  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)\n\n  @@unique([userId, roleId, projectId])\n  @@index([userId])\n  @@index([roleId])\n  @@index([projectId])\n  @@index([deletedAt])\n  @@map(\"user_roles\")\n}\n\n// ─── PHASE 2: SCOPE TABLES ─────────────────────────────────────────────────────\n\nmodel UserProjectMap {\n  id         String   @id @default(uuid()) @db.Uuid\n  userId     String   @map(\"user_id\") @db.Uuid\n  projectId  String   @map(\"project_id\") @db.Uuid\n  assignedAt DateTime @default(now()) @map(\"assigned_at\") @db.Timestamptz(6)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@unique([userId, projectId])\n  @@index([userId])\n  @@index([projectId])\n  @@map(\"user_project_map\")\n}\n\nmodel UserSectionMap {\n  id         String   @id @default(uuid()) @db.Uuid\n  userId     String   @map(\"user_id\") @db.Uuid\n  sectionId  String   @map(\"section_id\") @db.Uuid\n  projectId  String   @map(\"project_id\") @db.Uuid\n  assignedAt DateTime @default(now()) @map(\"assigned_at\") @db.Timestamptz(6)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@unique([userId, sectionId])\n  @@index([userId])\n  @@index([sectionId])\n  @@index([projectId])\n  @@map(\"user_section_map\")\n}\n\nmodel UserChainageMap {\n  id            String   @id @default(uuid()) @db.Uuid\n  userId        String   @map(\"user_id\") @db.Uuid\n  sectionId     String?  @map(\"section_id\") @db.Uuid\n  projectId     String?  @map(\"project_id\") @db.Uuid\n  startChainage Decimal  @map(\"start_chainage\") @db.Decimal(10, 3)\n  endChainage   Decimal  @map(\"end_chainage\") @db.Decimal(10, 3)\n  assignedAt    DateTime @default(now()) @map(\"assigned_at\") @db.Timestamptz(6)\n\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@index([userId])\n  @@index([projectId])\n  @@index([sectionId])\n  @@index([startChainage, endChainage])\n  @@map(\"user_chainage_map\")\n}\n\n// ─── PHASE 3: ABAC POLICY ENGINE ───────────────────────────────────────────────\n\nenum PolicyEffect {\n  ALLOW\n  DENY\n}\n\nmodel Policy {\n  id           String       @id @default(uuid()) @db.Uuid\n  name         String?      @db.VarChar(150)\n  module       String       @db.VarChar(50)\n  action       String       @db.VarChar(50)\n  condition    String       @db.VarChar(500)\n  conditionDsl Json?        @map(\"condition_dsl\")\n  effect       PolicyEffect @default(ALLOW)\n  priority     Int          @default(0)\n  description  String?      @db.VarChar(255)\n  category     String?      @db.VarChar(50)\n  tags         String[]     @default([])\n  version      Int          @default(1)\n  riskLevel    String?      @map(\"risk_level\") @db.VarChar(10)\n  isActive     Boolean      @default(true) @map(\"is_active\")\n  tenantId     String?      @map(\"tenant_id\") @db.Uuid\n  createdAt    DateTime     @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt    DateTime     @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  tenant Tenant? @relation(fields: [tenantId], references: [id])\n\n  @@index([module, action])\n  @@index([isActive])\n  @@index([priority])\n  @@index([tenantId])\n  @@index([category])\n  @@map(\"policies\")\n}\n\n// ─── PHASE 8: POLICY TEMPLATES ──────────────────────────────────────────────────\n\nmodel PolicyTemplate {\n  id           String   @id @default(uuid()) @db.Uuid\n  name         String   @db.VarChar(150)\n  description  String?  @db.VarChar(500)\n  category     String?  @db.VarChar(50)\n  conditionDsl Json     @map(\"condition_dsl\")\n  module       String?  @db.VarChar(50)\n  action       String?  @db.VarChar(50)\n  tenantId     String?  @map(\"tenant_id\") @db.Uuid\n  createdAt    DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt    DateTime @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@index([tenantId])\n  @@index([category])\n  @@map(\"policy_templates\")\n}\n\n// ─── PHASE 4: AUDIT & OBSERVABILITY ────────────────────────────────────────────\n\nmodel AuditLog {\n  id         String   @id @default(uuid()) @db.Uuid\n  userId     String?  @map(\"user_id\") @db.Uuid\n  action     String   @db.VarChar(50)\n  module     String   @db.VarChar(50)\n  resourceId String?  @map(\"resource_id\") @db.Uuid\n  decision   String   @db.VarChar(10)\n  reason     String?  @db.VarChar(500)\n  ipAddress  String?  @map(\"ip_address\") @db.VarChar(45)\n  userAgent  String?  @map(\"user_agent\") @db.VarChar(255)\n  tenantId   String?  @map(\"tenant_id\") @db.Uuid\n  createdAt  DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n\n  tenant Tenant? @relation(fields: [tenantId], references: [id])\n\n  @@index([userId])\n  @@index([module, action])\n  @@index([decision])\n  @@index([createdAt])\n  @@index([module, action, decision])\n  @@index([userId, createdAt])\n  @@index([tenantId])\n  @@map(\"audit_logs\")\n}\n",
+  "inlineSchemaHash": "b3432e74add3f683ba95569c6370c999abaa0130d537c408d051168ca5273d28",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"password_hash\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"UserStatus\"},{\"name\":\"emailVerifiedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"email_verified_at\"},{\"name\":\"lastLoginAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"last_login_at\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"users\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Tenant\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"isActive\",\"kind\":\"scalar\",\"type\":\"Boolean\",\"dbName\":\"is_active\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"users\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"TenantToUser\"},{\"name\":\"roles\",\"kind\":\"object\",\"type\":\"Role\",\"relationName\":\"RoleToTenant\"},{\"name\":\"policies\",\"kind\":\"object\",\"type\":\"Policy\",\"relationName\":\"PolicyToTenant\"},{\"name\":\"audits\",\"kind\":\"object\",\"type\":\"AuditLog\",\"relationName\":\"AuditLogToTenant\"}],\"dbName\":\"tenants\"},\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"password_hash\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"UserStatus\"},{\"name\":\"companyId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"company_id\"},{\"name\":\"tenantId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"tenant_id\"},{\"name\":\"emailVerifiedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"email_verified_at\"},{\"name\":\"lastLoginAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"last_login_at\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"tenant\",\"kind\":\"object\",\"type\":\"Tenant\",\"relationName\":\"TenantToUser\"},{\"name\":\"userRoles\",\"kind\":\"object\",\"type\":\"UserRoleAssignment\",\"relationName\":\"UserToUserRoleAssignment\"},{\"name\":\"projectScopes\",\"kind\":\"object\",\"type\":\"UserProjectMap\",\"relationName\":\"UserToUserProjectMap\"},{\"name\":\"sectionScopes\",\"kind\":\"object\",\"type\":\"UserSectionMap\",\"relationName\":\"UserToUserSectionMap\"},{\"name\":\"chainageScopes\",\"kind\":\"object\",\"type\":\"UserChainageMap\",\"relationName\":\"UserToUserChainageMap\"}],\"dbName\":\"users\"},\"Role\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdBy\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"created_by\"},{\"name\":\"tenantId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"tenant_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"deleted_at\"},{\"name\":\"tenant\",\"kind\":\"object\",\"type\":\"Tenant\",\"relationName\":\"RoleToTenant\"},{\"name\":\"rolePermissions\",\"kind\":\"object\",\"type\":\"RolePermission\",\"relationName\":\"RoleToRolePermission\"},{\"name\":\"userRoles\",\"kind\":\"object\",\"type\":\"UserRoleAssignment\",\"relationName\":\"RoleToUserRoleAssignment\"}],\"dbName\":\"roles\"},\"Permission\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"module\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"action\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rolePermissions\",\"kind\":\"object\",\"type\":\"RolePermission\",\"relationName\":\"PermissionToRolePermission\"}],\"dbName\":\"permissions\"},\"RolePermission\":{\"fields\":[{\"name\":\"roleId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"role_id\"},{\"name\":\"permissionId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"permission_id\"},{\"name\":\"assignedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"assigned_at\"},{\"name\":\"role\",\"kind\":\"object\",\"type\":\"Role\",\"relationName\":\"RoleToRolePermission\"},{\"name\":\"permission\",\"kind\":\"object\",\"type\":\"Permission\",\"relationName\":\"PermissionToRolePermission\"}],\"dbName\":\"role_permissions\"},\"UserRoleAssignment\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_id\"},{\"name\":\"roleId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"role_id\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"project_id\"},{\"name\":\"assignedBy\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"assigned_by\"},{\"name\":\"assignedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"assigned_at\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"deleted_at\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"UserToUserRoleAssignment\"},{\"name\":\"role\",\"kind\":\"object\",\"type\":\"Role\",\"relationName\":\"RoleToUserRoleAssignment\"}],\"dbName\":\"user_roles\"},\"UserProjectMap\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_id\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"project_id\"},{\"name\":\"assignedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"assigned_at\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"UserToUserProjectMap\"}],\"dbName\":\"user_project_map\"},\"UserSectionMap\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_id\"},{\"name\":\"sectionId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"section_id\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"project_id\"},{\"name\":\"assignedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"assigned_at\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"UserToUserSectionMap\"}],\"dbName\":\"user_section_map\"},\"UserChainageMap\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_id\"},{\"name\":\"sectionId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"section_id\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"project_id\"},{\"name\":\"startChainage\",\"kind\":\"scalar\",\"type\":\"Decimal\",\"dbName\":\"start_chainage\"},{\"name\":\"endChainage\",\"kind\":\"scalar\",\"type\":\"Decimal\",\"dbName\":\"end_chainage\"},{\"name\":\"assignedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"assigned_at\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"UserToUserChainageMap\"}],\"dbName\":\"user_chainage_map\"},\"Policy\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"module\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"action\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"condition\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"conditionDsl\",\"kind\":\"scalar\",\"type\":\"Json\",\"dbName\":\"condition_dsl\"},{\"name\":\"effect\",\"kind\":\"enum\",\"type\":\"PolicyEffect\"},{\"name\":\"priority\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"category\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"tags\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"version\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"riskLevel\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"risk_level\"},{\"name\":\"isActive\",\"kind\":\"scalar\",\"type\":\"Boolean\",\"dbName\":\"is_active\"},{\"name\":\"tenantId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"tenant_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"tenant\",\"kind\":\"object\",\"type\":\"Tenant\",\"relationName\":\"PolicyToTenant\"}],\"dbName\":\"policies\"},\"PolicyTemplate\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"category\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"conditionDsl\",\"kind\":\"scalar\",\"type\":\"Json\",\"dbName\":\"condition_dsl\"},{\"name\":\"module\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"action\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"tenantId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"tenant_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"policy_templates\"},\"AuditLog\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_id\"},{\"name\":\"action\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"module\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"resourceId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"resource_id\"},{\"name\":\"decision\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"reason\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"ipAddress\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"ip_address\"},{\"name\":\"userAgent\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_agent\"},{\"name\":\"tenantId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"tenant_id\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"tenant\",\"kind\":\"object\",\"type\":\"Tenant\",\"relationName\":\"AuditLogToTenant\"}],\"dbName\":\"audit_logs\"}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

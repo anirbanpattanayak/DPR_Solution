@@ -1,13 +1,10 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 
-export interface JwtUserClaims {
-  sub: string;
-  email: string;
-}
+import type { AuthUser } from '../interfaces/auth-user.interface';
 
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): JwtUserClaims => {
-    const request = context.switchToHttp().getRequest<{ user?: JwtUserClaims }>();
-    return request.user as JwtUserClaims;
+  (_data: unknown, context: ExecutionContext): AuthUser => {
+    const request = context.switchToHttp().getRequest<{ user?: AuthUser }>();
+    return request.user as AuthUser;
   }
 );

@@ -1,4 +1,5 @@
 import { getBackendBaseUrl } from "./api";
+import { AUTH_TOKEN_KEY } from "./auth-constants";
 
 type RequestOptions = {
   method?: string;
@@ -24,25 +25,15 @@ export class ApiError extends Error {
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("auth_token");
-}
-
-function getTenantId(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("tenant_id");
+  return localStorage.getItem(AUTH_TOKEN_KEY);
 }
 
 export function setAuthToken(token: string) {
-  localStorage.setItem("auth_token", token);
-}
-
-export function setTenantId(id: string) {
-  localStorage.setItem("tenant_id", id);
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
 }
 
 export function clearAuth() {
-  localStorage.removeItem("auth_token");
-  localStorage.removeItem("tenant_id");
+  localStorage.removeItem(AUTH_TOKEN_KEY);
 }
 
 /** Check if a token exists (for UX gating only — never trust role on frontend) */
@@ -54,7 +45,7 @@ export function hasToken(): boolean {
  * Decode JWT payload for UX hints only (display name, role badge).
  * NEVER use this for authorization — backend enforces all access control.
  */
-export function getTokenPayload(): { role?: string; sub?: string; email?: string } | null {
+export function getTokenPayload(): { role?: string; sub?: string; email?: string; tenantId?: string } | null {
   const token = getToken();
   if (!token) return null;
   try {
@@ -97,8 +88,6 @@ export async function adminApi<T = unknown>(path: string, options: RequestOption
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = getToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
-  const tenantId = getTenantId();
-  if (tenantId) headers["X-Tenant-Id"] = tenantId;
 
   const res = await fetch(url.toString(), {
     method: options.method ?? (options.body ? "POST" : "GET"),

@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [router]);
 
   if (!authorized) {
-    return <div className="flex items-center justify-center h-screen text-ink/50">Checking access...</div>;
+    return <div className="flex items-center justify-center h-screen text-ink/50"><span className="animate-spin mr-2">⏳</span>Checking access...</div>;
   }
 
   return (
